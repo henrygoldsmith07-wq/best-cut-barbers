@@ -86,3 +86,6 @@ Added `.github/workflows/ci.yml` so the repo's own `node verify.mjs` runs automa
 
 ## Metadata URL guard — 18 November 2026
 `verify.mjs` now checks that `og:url`, the JSON-LD `url` and `image`, and the sitemap all agree with the page's canonical URL. A planted change to `og:url` failed the check; the page was restored. This keeps the pending launch-domain switch from being applied to only some metadata.
+
+## Specific-website-design pass — 22 December 2026
+Replaced the dark ghost-wordmark hero with a light cream page whose hero is the shop's forest-green fascia sign (gold lettering, brass double rule, two brass service plates that set the visit note). Removed the three eyebrow labels, collapsed four loaded stylesheets into one site.css (12.2 KB), one 4px radius, zero shadows and zero gradients, and synced the initial service state on load. First screen now has 3 text sizes, 2 fonts and 4 text colours at 390 and 1440px. node verify.mjs (62 checks) and 35 behaviour tests pass; screenshots and states checked in Chrome at 390x844 and 1440x900. No business facts, prices, hosting or indexing changed. See DESIGN.md for the idea sentence, references, rejected directions, signature move and blind-review note.

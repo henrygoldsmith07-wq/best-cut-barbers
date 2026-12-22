@@ -48,3 +48,60 @@ Preserved approved identity and section order, following Unslop by Damir Sokolov
 
 ## Background-led direction — 16 November 2026
 Henry requested photographs as backgrounds. Daisy and Honeybee now use the existing responsive images as full-bleed hero backdrops, with dark readability scrims and an honest illustrative-photo caption. The image remains a native responsive img behind the content rather than a CSS download so source selection and priority are preserved. Barbers have no saved shop photography: their former boxed wordmarks now form oversized decorative backgrounds across the hero, retaining their identities without implying stock photos are their premises. No new photography, factual claims, dependencies or motion.
+
+## Specific-website-design pass — 22 December 2026
+
+**Idea sentence.** This page feels like standing under Best Cut's own fascia on Station Road because the first screen is a forest-green enamel sign with brass rules, gold lettering and two brass service plates, and the thing a visitor describes to a friend is pressing Haircut or Beard on the sign and watching the visit note follow.
+
+**Real material used.** Shop name; 38A Station Road, Llanishen, Cardiff CF14 5LT; 07429 478127; listed hours Mon–Sat 09:00–18:00 and Sun 10:00–16:00 (Google Maps, checked 15 November 2026); the two services (Haircut consultation, Beard grooming enquiry) with prices to confirm with the owner; Henry's description of the shop (forest-green chairs, brass fittings, gold lettering); the existing visit-note builder. No photos, prices, reviews, staff or claims were added.
+
+**References (idea copied, not layout or assets).**
+1. Traditional barber fascia: gold-leaf lettering on forest-green enamel inside a brass border. Reasons: (a) the name and address are the first thing read, like walking up to the shop; (b) it uses the shop's own materials from Henry's description instead of a stock photo the shop does not have; (c) a sign is one fixed object, so the rest of the page can stay quiet.
+2. Cast street nameplate: dark ground, raised border, caps lettering. Reasons: (a) it ties the directions block to the place; (b) the border and caps make a small block legible at a glance; (c) it is a real object people recognise on the street.
+3. Barber's appointment pad and paper slip. Reasons: (a) the site's real mechanic is a note prepared before calling; (b) a slip is a familiar container for name, day and service; (c) it keeps the result plain text, never a fake booking confirmation.
+
+**Builder's defaults, and what replaced each.**
+- Dark hero with a giant ghost wordmark (the template shared with Graham's) → light cream page whose hero is the shop's forest-green fascia sign; the sign is an object, not a ghost word.
+- Fraunces + DM Sans with an italic accent word → the same two licensed local faces, but Fraunces upright for sign lettering and headings; no italic accent word.
+- Pill buttons and mixed 8/12/16px radii → one 4px radius on every control, panel, plate and input.
+- Small uppercase eyebrow label above every heading → all three eyebrow labels removed; headings stand alone.
+- Service pills floating under the hero copy → two brass service plates fixed to the fascia sign itself.
+- Soft card shadows and bordered cards → hairline rules and spacing; zero shadows, zero gradients.
+- Accent colour on logo, headings and badges → brass only on the call button, links, active plate and focus ring; headings are ink on paper.
+- Centred hero stack → left-aligned sign lettering and copy on one left edge (two with the sign's inner padding).
+
+**Three directions.**
+1. Fascia & brass (picked): cream paper page, forest-green enamel fascia hero with gold lettering and two brass service plates, brass call button.
+2. Chair ticket: paper ticket-stub hero with a perforated edge and a "next free chair" board — rejected: there is no real queue or live availability data, so the board would need invented data.
+3. Mirror & clippers: dark forest hero with a mirror-frame panel and a clipper-guard scale — rejected: it repeats Graham's dark-hero template and the guard scale would imply services and prices not supplied.
+
+**Signature move.** The fascia sign hero with two brass service plates: pressing Haircut or Beard on the sign sets the visit note, the select and the service row together. Rejected candidates: (a) the visit note printing as a tear-off slip — cut because the result is a JS-only state and the note must stay plain readable text without scripts; (b) an open/closed door sign flipping with the listed hours — cut because it needs JS to mean anything and would be a second bright element competing with the sign; the quiet live status line in the visit section already does that job honestly.
+
+**Swap, squint and blind.**
+- Swap: Graham's name and address on the fascia breaks it (wrong name, wrong road); "Haircut or beard, on Station Road." breaks for any shop not on Station Road; the hours strip and visit section carry this shop's listed hours and address. The hero, the sign and the visit section all fail under swap.
+- Squint: at 110px the forest-green fascia with gold lettering and the two-line headline survive, with the brass call button as the only bright accent; blurred, the sign block and gold name still read.
+- Blind: Blind: a fresh reviewer (Subagent 1, no build context) saw two anonymised phone first screens — this new Best Cut hero (A) and Graham's then-current hero (B) — and scored A clarity 9, specificity 6, craft 8; B clarity 7, specificity 8, craft 8. The reviewer preferred B on specificity because its headline was the shop's own name and its chips named specific services, and called A's hero card "a reusable widget" that shared the "selected for your visit note" sentence and sticky bar with B. Response: the shared sentence was rewritten for Best Cut in experience.js ("Best Cut confirms options and price when you call"), and the two-service limit is real (Best Cut only offers haircut and beard enquiries). The reviewer did not know which screen was new or the favourite; the shop names were visible in the screenshots.
+
+**Finish-rule counts (first screen, measured in Chrome at 390×844 and 1440×900).**
+
+| Rule | Before | After |
+| --- | --- | --- |
+| Text sizes | 8 mobile / 7 desktop (incl. 160px and 331px decorative wordmark) | 3 mobile (13, 16, 40) / 3 desktop (13, 16, 80.6) |
+| Fonts | 2 (DM Sans, Fraunces) | 2 (DM Sans, Fraunces) |
+| Text colours | 5–6 | 4 (ink, gold, paper, brass) |
+| Radii | 3px and 8px | 4px only |
+| Shadows | 29 box-shadow declarations | 0 |
+| Gradients | 3 | 0 |
+| Eyebrow labels | 4 `label` elements | 0 on the page (`.label` kept for the 404 page) |
+| Loaded stylesheets | 4 (57.5 KB) | 1 (12.2 KB) |
+
+**Checks actually done (22 December 2026).**
+- `node verify.mjs`: 62 static checks pass (includes the 35 behaviour tests).
+- `node --test tests/*.test.mjs`: 35 pass.
+- Chrome headless via CDP at 390×844 and 1440×900: screenshots looked at; no sideways scroll (docScrollWidth 390 / 1440); primary call button visible on the first screen at both widths; first screen 3 text sizes, 2 fonts, 4 text colours, one 4px radius, 0 shadows, 0 gradients.
+- States: mobile menu open/close (aria-expanded true, nav flex, no overflow); custom validation error ("Enter the name the shop should use.", aria-invalid, focus on name); visit note result (heading focused, note text, no overflow); service plate click updates copy, select, pressed state and selected row; no-JS first screen shows the h1 and call button; reduced motion: 0 elements with transitions or animations; 404 page renders with 3 sizes and no overflow; first Tab shows a 3px brass focus outline on the skip link.
+- Initial service state now syncs on load in experience.js so the pressed plate, select, copy and selected row agree, and the live copy names Best Cut rather than sharing Graham's sentence.
+
+**Unchecked / not done.** Cold review by a fresh reviewer beyond the blind hero note above; Safari/Firefox; formal WCAG audit; Lighthouse/performance measurement; real phone answer or owner acceptance; GitHub Pages remains disabled and canonical URLs still point at the non-live Pages URL.
+
+**Files changed.** index.html, 404.html, site.css (rewritten as the single loaded sheet), removed refinement.css, finishing.css and hero-background.css, site.webmanifest (theme/background colour), experience.js (initial service-state sync), DESIGN.md, README.md.

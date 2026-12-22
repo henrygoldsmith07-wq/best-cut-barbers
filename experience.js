@@ -14,10 +14,10 @@ function choose(index,focus=false){selected=(index+cards.length)%cards.length;ca
 cards.forEach((card,i)=>{card.addEventListener('click',()=>choose(i));card.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();choose(e.key==='Home'?0:e.key==='End'?cards.length-1:selected+(e.key==='ArrowRight'?1:-1),true);});});
 document.querySelectorAll('[data-rack-step]').forEach(b=>b.addEventListener('click',()=>choose(selected+Number(b.dataset.rackStep))));
 const service=document.querySelector('#service');
-function serviceState(value){document.querySelectorAll('[data-hero-service]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.heroService===value)));document.querySelectorAll('.services li').forEach(li=>li.classList.toggle('service-selected',li.querySelector('[data-service]')?.dataset.service===value));const description=document.querySelector('#service-copy');if(description)description.textContent=value+' selected for your visit note. The shop confirms options and price.';}
+function serviceState(value){document.querySelectorAll('[data-hero-service]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.heroService===value)));document.querySelectorAll('.services li').forEach(li=>li.classList.toggle('service-selected',li.querySelector('[data-service]')?.dataset.service===value));const description=document.querySelector('#service-copy');if(description)description.textContent=value+' selected for your visit note. Best Cut confirms options and price when you call.';}
 document.querySelectorAll('[data-hero-service]').forEach(b=>b.addEventListener('click',()=>{if(!service)return;service.value=b.dataset.heroService;service.dispatchEvent(new Event('input',{bubbles:true}));serviceState(service.value);}));
 document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{if(service){service.value=a.dataset.service;service.dispatchEvent(new Event('input',{bubbles:true}));serviceState(service.value);}}));
-if(service)service.addEventListener('change',()=>serviceState(service.value));
+if(service){service.addEventListener('change',()=>serviceState(service.value));serviceState(service.value);}
 const date=document.querySelector('#b-date'),time=document.querySelector('#b-time'),people=document.querySelector('#b-people'),type=document.querySelector('#b-type');
 if(date){
  const holder=document.querySelector('#quick-dates'),now=SiteUX.london();let found=0;
