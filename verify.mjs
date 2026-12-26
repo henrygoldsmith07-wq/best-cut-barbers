@@ -157,6 +157,88 @@ const errorFields = ["name", "date", "preferred-time"];
 const undescribed = errorFields.filter((id) => !new RegExp(`id="${id}"[^>]*aria-describedby="visit-error"`).test(html));
 check("validated fields describe the error region", undescribed.length === 0, undescribed.join(", "));
 
+// Focus indicators must stay visible on the surface they are drawn on (WCAG 2.2 SC 1.4.11: 3:1).
+// Each focusable element's winning :focus-visible outline colour is compared with the
+// background of the nearest ancestor that paints one.
+const tokens = Object.fromEntries([...loadedCss.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1].toLowerCase(), m[2].trim()]));
+const resolveColor = (value) => {
+  let v = String(value || "").trim();
+  for (let i = 0; i < 4; i++) {
+    const ref = /var\(--([\w-]+)\)/.exec(v);
+    if (!ref) break;
+    v = tokens[ref[1].toLowerCase()] || "";
+  }
+  return v.toLowerCase();
+};
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const luminance = (hex) => rgb(hex).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+const focusRules = [];
+const cssCode = loadedCss.replace(/\/\*[\s\S]*?\*\//g, "");
+for (const m of cssCode.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  if (!/:focus-visible/.test(m[1])) continue;
+  const outline = m[2].match(/outline(?:-color)?\s*:\s*([^;]+)/);
+  const color = outline && resolveColor((outline[1].match(/#[0-9a-f]{6}|var\(--[\w-]+\)/i) || [""])[0]);
+  if (!color) continue;
+  for (const selector of m[1].split(",").map((s) => s.trim()).filter((s) => s.includes(":focus-visible"))) {
+    const raw = selector.replace(/:focus-visible/g, "");
+    const classes = (raw.match(/\.[\w-]+|:[a-z-]+/g) || []).length;
+    const types = (raw.match(/(?:^|[\s>+~])([a-z][\w-]*)/g) || []).length;
+    focusRules.push({ selector, descendant: /\s$/.test(raw), base: raw.trim(), color, specificity: classes * 100 + types });
+  }
+}
+const focusables = (markup) => {
+  const list = [];
+  const stack = [];
+  const voids = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+  for (const m of markup.matchAll(/<(\/?)([a-z][\w-]*)([^>]*)>/gi)) {
+    const [, closing, rawTag, attrs] = m;
+    const tag = rawTag.toLowerCase();
+    if (closing) {
+      const at = stack.map((n) => n.tag).lastIndexOf(tag);
+      if (at >= 0) stack.length = at;
+      continue;
+    }
+    const cls = (attrs.match(/\bclass="([^"]*)"/)?.[1] || "").split(/\s+/).filter(Boolean);
+    const id = attrs.match(/\bid="([^"]+)"/)?.[1] || "";
+    const focusable = (tag === "a" && /\bhref=/.test(attrs)) || tag === "button" || tag === "select" || tag === "textarea" || (tag === "input" && !/\btype="hidden"/i.test(attrs)) || tag === "summary";
+    if (focusable) list.push({ tag, cls, id, ancestors: stack.slice() });
+    if (!voids.has(tag) && !/\/\s*$/.test(attrs)) stack.push({ tag, cls });
+  }
+  return list;
+};
+const surfaceOf = (el) => {
+  const painted = { fascia: "forest", planning: "forest", "planning-copy": "forest", "map-art": "forest", footer: "forest", form: "paper", "live-visit": "#ffffff", result: "#ffffff", mobile: "paper", top: "paper", body: "paper" };
+  for (let i = el.ancestors.length - 1; i >= 0; i--) {
+    const a = el.ancestors[i];
+    const key = a.cls.find((c) => painted[c]) || (painted[a.tag] ? a.tag : null);
+    if (key) return resolveColor(painted[key].startsWith("#") ? painted[key] : `var(--${painted[key]})`);
+  }
+  return resolveColor("var(--paper)");
+};
+const matchesFocus = (rule, el) => {
+  if (!rule.base) return true;
+  if (rule.descendant) {
+    return rule.base.startsWith(".")
+      ? el.ancestors.some((a) => a.cls.includes(rule.base.slice(1)))
+      : el.ancestors.some((a) => a.tag === rule.base);
+  }
+  return rule.base.startsWith(".") ? el.cls.includes(rule.base.slice(1)) : el.tag === rule.base;
+};
+const lowFocus = [];
+for (const [page, markup] of [["index.html", html], ["404.html", notFound]]) {
+  for (const el of focusables(markup)) {
+    let best = null;
+    for (const rule of focusRules) {
+      if (matchesFocus(rule, el) && (!best || rule.specificity >= best.specificity)) best = rule;
+    }
+    if (!best) continue;
+    const ratio = contrast(best.color, surfaceOf(el));
+    if (ratio < 3) lowFocus.push(`${page} ${el.tag}${el.id ? "#" + el.id : ""}${el.cls.length ? "." + el.cls.join(".") : ""} (${best.selector}: ${ratio.toFixed(2)}:1)`);
+  }
+}
+check("focus indicators contrast with their surface", lowFocus.length === 0, lowFocus.slice(0, 3).join("; "));
+
 // Structured data parses.
 const blocks = [...html.matchAll(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
 check("structured data present", blocks.length > 0);
