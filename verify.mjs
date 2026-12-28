@@ -447,6 +447,35 @@ for (const f of files.filter((name) => name.endsWith(".js"))) {
 if (/<script\b[^>]+src="https?:\/\//i.test(html)) sinkHits.push("index.html:remote script");
 if (/\son(?:click|load|error|mouseover)\s*=/i.test(html)) sinkHits.push("index.html:inline handler");
 check("no dangerous DOM sinks", sinkHits.length === 0, sinkHits.join(", "));
+// Shipped scripts must not query elements the page never renders: a lookup that matches
+// nothing is dead template code left from the shared multi-site copy, and it still runs a
+// DOM walk on every load. Selectors created at runtime are listed explicitly.
+const runtimeSelectors = new Set(["[aria-invalid]"]);
+const selectorExists = (selector) => selector.split(",").some((branch) =>
+  branch.trim().split(/\s+/).every((token) => {
+    if (runtimeSelectors.has(token)) return true;
+    for (const m of token.matchAll(/\[([\w-]+)(?:(\^?=)"([^"]*)")?\]/g)) {
+      const [, attr, op, value] = m;
+      if (op === undefined) { if (!new RegExp(`\\s${attr}(?=[\\s=>])`).test(html)) return false; }
+      else if (!html.includes(`${attr}="${value}`)) return false;
+    }
+    const id = token.match(/#([\w-]+)/);
+    if (id && !html.includes(`id="${id[1]}"`)) return false;
+    const cls = token.match(/\.([\w-]+)/);
+    if (cls && !new RegExp(`class="[^"]*\\b${cls[1]}\\b`).test(html)) return false;
+    const tag = token.match(/^[a-z][\w-]*/);
+    if (tag && !new RegExp(`<${tag[0]}[\\s>]`).test(html)) return false;
+    return true;
+  }));
+const deadLookups = [];
+for (const f of ["app.js", "direction.js", "experience.js", "refinement.js"]) {
+  if (!existsSync(join(root, f))) continue;
+  for (const m of read(f).matchAll(/\.querySelector(?:All)?\(\s*["']([^"']+)["']/g)) {
+    if (!selectorExists(m[1])) deadLookups.push(`${f}: ${m[1]}`);
+  }
+}
+check("shipped script selectors resolve", deadLookups.length === 0, deadLookups.slice(0, 3).join(", "));
+
 
 // External security hygiene: new tabs must not expose window.opener or a referrer, and no insecure URLs.
 const blankLinks = [...html.matchAll(/<a\b[^>]*\btarget="_blank"[^>]*>/gi)].map((m) => m[0]);
