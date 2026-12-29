@@ -112,3 +112,32 @@ The 22 December pass set one gold focus ring for `.fascia`, `.planning` and `foo
 
 ## Runtime script trim — 27 December 2026
 The 22 December pass collapsed four stylesheets into one, but the shared multi-site scripts still carried every other site's blocks. Trimmed `experience.js`, `direction.js` and `refinement.js` to the elements this page has: service sync and the hours status, the mobile menu, and the current-section highlight. The gallery dialog, the card rack and the booking form belonged to the sister sites and matched nothing here (Chrome probe on `main`: 27 DOM lookups per load, 9 misses). `verify.mjs` now rejects a literal selector in the shipped scripts that resolves to nothing, so template drift cannot creep back in. No visual or copy change.
+
+## Design-bar pass — 29 December 2026
+
+Henry's design bar (29 Dec): one strong visual anchor per screen, one accent colour per screen, real materials and soft shadows, big numerals, one idea per screen — plus the unslop rules, the taste rules and the nine dark-mode rules. Supersedes the "zero shadows, zero gradients" line of the 22 December direction: the material now comes from the shop's own objects (enamel fascia, brass plates), not from decoration.
+
+**What changed**
+- Fascia: radial sheen plus a linear enamel gradient, a 24px soft shadow and a 1px inset top light. The sign now sits off the page instead of being printed flat onto it.
+- Service plates: the two services are raised plaques (gradient, inset top light, 26px soft shadow) with a 30px Fraunces numeral 01 / 02, and the whole row is the link — the old row had a 44px "Ask about this" target at the right edge only. The selected state is a border/background shift; the 3px coloured left bar is gone (unslop rule 1).
+- Big numerals: the opening hours became a two-row numerals block (09:00–18:00 and 10:00–16:00 in Fraunces at clamp(30px,4vw,40px)) with small caps day labels, and the planning band's phone number is set at clamp(34px,4.6vw,54px).
+- One idea per screen: the services heading no longer repeats the hero sentence, the planning band drops its duplicate "No request is sent…" paragraph (the form intro keeps that line), and the visit block drops the prose hours sentence the numerals now carry.
+- Error box: full border instead of a 3px left accent (unslop rule 1).
+- Dark scheme: a `prefers-color-scheme: dark` block only — tinted green-black ground #101813, raised surfaces #16211b / #18241d a step lighter, softened gold #d7b46a, 90%-warm text #e6e1d4, no pure white, thin light top edge on the raised cards. Light tokens are untouched, so the static contrast check still measures the light scheme; `verify.mjs` strips scheme blocks when it reads focus rules and adds a check that the dark ring (#e8c877) clears 3:1 on the dark base (measured 11.15:1).
+
+**Measured (Chrome, 390×844 and 1440×900, headless)**
+
+| | before | after |
+| --- | --- | --- |
+| box-shadow declarations | 0 | 7 |
+| gradients | 0 | 8 |
+| service row | 44px text link | 80px whole-row plate, 358px wide |
+| opening hours | 13px sentence | 30px numerals (clamp 30–40) |
+| sideways scroll | none (390 / 1440) | none (390 / 1440) |
+| dark screenshot | identical to light | #101813 ground, #e6e1d4 text |
+
+Text contrast measured: light text 12.51:1, brass link on paper 5.15:1, brass on plate 5.81:1, gold on fascia 6.98:1; dark text 13.84:1, dark muted 11.03:1, dark gold link 9.14:1, gold on card 8.12:1, dark ring 11.15:1.
+
+**Checks actually done.** `node verify.mjs` — 65 static checks pass (adds "dark scheme paints a contrasting focus ring"); `node --test tests/*.test.mjs` — 35 pass; Chrome CDP probe: clicking a service plate sets the select and marks plate 01 selected, the hero Beard button sets the select and plate 02 and flips aria-pressed, no sideways scroll; screenshots at 390×844 (first and full), 1440×900 and the dark scheme looked at.
+
+**Unchecked / not done.** Safari and Firefox; a real screen-reader pass; the `docs/ui-references.md` pack and the unslop parts 2–5 document were not on the device, so the pass used unslop part 1, the taste rules and the dark-mode rules only.

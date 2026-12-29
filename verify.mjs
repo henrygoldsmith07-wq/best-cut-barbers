@@ -174,7 +174,35 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const luminance = (hex) => rgb(hex).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
 const focusRules = [];
-const cssCode = loadedCss.replace(/\/\*[\s\S]*?\*\//g, "");
+// A prefers-color-scheme block styles the opposite scheme, so the light-scheme
+// focus contrast check reads only the top-level rules.
+const stripMedia = (css) => {
+  let out = "";
+  let i = 0;
+  while (i < css.length) {
+    const at = css.indexOf("@media", i);
+    if (at < 0) return out + css.slice(i);
+    out += css.slice(i, at);
+    let j = css.indexOf("{", at);
+    let depth = 0;
+    for (; j < css.length; j++) {
+      if (css[j] === "{") depth++;
+      else if (css[j] === "}") { depth--; if (depth === 0) { j++; break; } }
+    }
+    i = j;
+  }
+  return out;
+};
+const blockAfter = (css, start) => {
+  const open = css.indexOf("{", start);
+  let depth = 0;
+  for (let j = open; j < css.length; j++) {
+    if (css[j] === "{") depth++;
+    else if (css[j] === "}") { depth--; if (depth === 0) return css.slice(open + 1, j); }
+  }
+  return "";
+};
+const cssCode = stripMedia(loadedCss.replace(/\/\*[\s\S]*?\*\//g, ""));
 for (const m of cssCode.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (!/:focus-visible/.test(m[1])) continue;
   const outline = m[2].match(/outline(?:-color)?\s*:\s*([^;]+)/);
@@ -187,6 +215,12 @@ for (const m of cssCode.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     focusRules.push({ selector, descendant: /\s$/.test(raw), base: raw.trim(), color, specificity: classes * 100 + types });
   }
 }
+// The dark scheme flips the surfaces, so its ring must contrast with the dark base too.
+const darkAt = loadedCss.search(/@media\s*\(prefers-color-scheme:\s*dark\)/);
+const darkCss = darkAt >= 0 ? blockAfter(loadedCss, darkAt) : "";
+const darkBase = (darkCss.match(/body\.studio\{[^}]*background:(#[0-9a-f]{6})/i) || [])[1];
+const darkRing = (darkCss.match(/:focus-visible\{[^}]*outline-color:(#[0-9a-f]{6})/i) || [])[1];
+check("dark scheme paints a contrasting focus ring", !!darkBase && !!darkRing && contrast(darkRing, darkBase) >= 3, `${darkRing || "missing"} on ${darkBase || "missing"}`);
 const focusables = (markup) => {
   const list = [];
   const stack = [];
