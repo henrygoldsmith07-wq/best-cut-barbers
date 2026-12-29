@@ -221,6 +221,24 @@ const darkCss = darkAt >= 0 ? blockAfter(loadedCss, darkAt) : "";
 const darkBase = (darkCss.match(/body\.studio\{[^}]*background:(#[0-9a-f]{6})/i) || [])[1];
 const darkRing = (darkCss.match(/:focus-visible\{[^}]*outline-color:(#[0-9a-f]{6})/i) || [])[1];
 check("dark scheme paints a contrasting focus ring", !!darkBase && !!darkRing && contrast(darkRing, darkBase) >= 3, `${darkRing || "missing"} on ${darkBase || "missing"}`);
+// WCAG 2.2 SC 1.4.11: a form field's boundary needs 3:1 against the surface it sits on.
+const overHex = (color, base) => {
+  const m = /rgba?\(([^)]+)\)/i.exec(color);
+  if (!m) return color.trim().toLowerCase();
+  const p = m[1].split(",").map(Number);
+  const b = rgb(base);
+  const a = p.length > 3 ? p[3] : 1;
+  return "#" + p.slice(0, 3).map((x, i) => Math.round(x * a + b[i] * (1 - a)).toString(16).padStart(2, "0")).join("");
+};
+const fieldRule = (css) => [...css.matchAll(/input,select,textarea{([^}]*)}/g)].map((m) => m[1]).find((body) => /border/.test(body)) || "";
+const lightFieldRule = fieldRule(cssCode);
+const lightFieldSurface = tokens.base || "#f4efe3";
+const lightFieldBorder = overHex(resolveColor(((/border:[^;]*?solid\s+([^;]+)/.exec(lightFieldRule) || [])[1] || "").trim()) || "", lightFieldSurface);
+check("form-field boundaries contrast their light surface", /^#[0-9a-f]{6}$/.test(lightFieldBorder) && contrast(lightFieldBorder, lightFieldSurface) >= 3, `${lightFieldBorder} on ${lightFieldSurface}`);
+const darkFieldRule = fieldRule(darkCss);
+const darkFieldBorder = ((/border-color:\s*(#[0-9a-f]{6})/i.exec(darkFieldRule) || [])[1] || "").toLowerCase();
+const darkFieldSurface = ((/background:\s*(#[0-9a-f]{6})/i.exec((/\.planning form\{([^}]*)\}/.exec(darkCss) || [])[1] || "") || [])[1] || "").toLowerCase();
+check("form-field boundaries contrast their dark surface", !!darkFieldBorder && !!darkFieldSurface && contrast(darkFieldBorder, darkFieldSurface) >= 3, `${darkFieldBorder || "missing"} on ${darkFieldSurface || "missing"}`);
 const focusables = (markup) => {
   const list = [];
   const stack = [];
