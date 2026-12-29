@@ -1,6 +1,7 @@
-/* Best Cut Barbers — fascia & brass direction, 22 December 2026.
-   One token block, one radius (4px), two local faces, no shadows, no gradients.
-   See DESIGN.md for the idea sentence, references and rejected directions. */
+/* Best Cut Barbers — fascia & brass direction, design pass 29 December 2026.
+   One token block, one radius (4px), two local faces. Enamel fascia with a soft
+   shadow and sheen, raised brass plates, big numerals, dark scheme follows the
+   prefers-color-scheme media query. See DESIGN.md for the idea and the rejected directions. */
 @font-face{font-family:'DM Sans';src:url('assets/dm-sans.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
 @font-face{font-family:Fraunces;src:url('assets/fraunces.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 
@@ -58,14 +59,14 @@ nav a:hover{color:var(--brass);text-decoration:underline}
 
 /* Hero: the shop's fascia sign */
 .direction-hero{padding:32px 0 40px}
-.fascia{position:relative;background:var(--forest);color:var(--gold);border:2px solid var(--gold);border-radius:var(--radius);padding:30px 32px 26px}
+.fascia{position:relative;background:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.09),rgba(255,255,255,0) 55%),linear-gradient(180deg,#22422f 0%,#1d3829 60%,#17301f 100%);color:var(--gold);border:2px solid var(--gold);border-radius:var(--radius);padding:30px 32px 26px;box-shadow:0 24px 44px -26px rgba(9,26,17,.55),inset 0 1px 0 rgba(255,255,255,.08)}
 .fascia::before{content:"";position:absolute;inset:6px;border:1px solid rgba(227,192,106,.45);border-radius:0;pointer-events:none}
 .fascia-top,.fascia-address{font:500 var(--size-small)/1.4 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .fascia-name{font:600 var(--size-display)/.95 var(--display);letter-spacing:-.03em;color:var(--gold);margin:10px 0 12px}
 .service-choice{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;padding-top:22px;border-top:1px solid rgba(227,192,106,.4)}
-.service-choice button{min-height:44px;padding:10px 18px;border:1px solid var(--gold);border-radius:var(--radius);background:transparent;color:var(--gold);font:500 var(--size-small)/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.service-choice button{min-height:44px;padding:10px 18px;border:1px solid var(--gold);border-radius:var(--radius);background:linear-gradient(180deg,#2b523e,#1f3d2d);color:var(--gold);font:500 var(--size-small)/1 var(--body);letter-spacing:.14em;text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 rgba(0,0,0,.28)}
 .service-choice button:hover{background:rgba(227,192,106,.14)}
-.service-choice button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.service-choice button[aria-pressed="true"]{background:linear-gradient(180deg,#f2d78c,#d4ae58);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 14px -8px rgba(0,0,0,.5)}
 .service-copy{font:400 var(--size-small)/1.5 var(--body);color:var(--gold);margin-top:12px;max-width:56ch}
 .direction-copy{margin-top:36px;max-width:920px}
 .direction-copy .intro{font-size:var(--size-body);line-height:1.6;color:var(--ink);max-width:56ch;margin-top:16px}
@@ -88,20 +89,23 @@ nav a:hover{color:var(--brass);text-decoration:underline}
 .section-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px 48px;align-items:end;margin-bottom:32px}
 .section-head h2{max-width:16ch}
 .section-head p{color:var(--ink);max-width:46ch}
-.services{list-style:none;margin:0;padding:0}
-.services li{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;padding:18px 0;border-bottom:1px solid var(--rule)}
-.services li:first-child{border-top:1px solid var(--rule)}
-.services li.service-selected::before{content:"";position:absolute;left:-12px;top:14px;bottom:14px;width:3px;background:var(--brass)}
-.services li.service-selected a{font-weight:700;text-decoration-thickness:2px}
-.services a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.services{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.services li{position:relative}
+.service-plate{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 18px;padding:18px 20px;border:1px solid var(--rule);border-radius:var(--radius);background:linear-gradient(180deg,#fffdf8,#fbf7ee);color:var(--ink);text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 12px 26px -22px rgba(27,46,36,.5)}
+.service-plate:hover{border-color:var(--brass);color:var(--ink)}
+.service-num{font:500 30px/1 var(--display);color:var(--brass);font-variant-numeric:tabular-nums}
+.service-name{font-size:var(--size-body);font-weight:600;line-height:1.3}
+.service-go{font-size:var(--size-small);font-weight:500;color:var(--brass);white-space:nowrap}
+.service-selected .service-plate{border-color:var(--brass);background:linear-gradient(180deg,#fffaf0,#f8f1e0)}
+.service-selected .service-go{text-decoration:underline;text-underline-offset:4px}
 
 /* Planning: a paper form on the forest band */
 .planning{background:var(--forest);color:var(--paper);padding-block:var(--section-gap)}
 .planning .split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:start}
 .planning h2{color:var(--paper)}
 .planning-copy p{color:var(--paper);margin-top:16px;max-width:44ch}
-.planning-copy a{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--gold);font-weight:500;font-size:var(--size-body)}
-.planning-copy a:hover{color:var(--paper)}
+.planning-copy .call-num{display:inline-block;margin-top:24px;color:var(--gold);text-decoration:none;font:500 clamp(34px,4.6vw,54px)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.planning-copy .call-num:hover{color:var(--paper)}
 .planning form{background:var(--paper);color:var(--ink);border:1px solid var(--gold);border-radius:var(--radius);padding:32px}
 .form-intro{color:var(--ink);margin-bottom:24px;max-width:56ch}
 .field{margin-bottom:20px}
@@ -112,8 +116,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .hint{font-size:var(--size-small);line-height:1.5;color:var(--ink);margin-top:8px;max-width:56ch}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.inline-error{margin-top:16px;padding:12px 14px;border-left:3px solid var(--brass);background:rgba(138,90,20,.08);font-size:var(--size-body);color:var(--ink)}
-.result{margin-top:24px;padding:20px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff}
+.inline-error{margin-top:16px;padding:12px 14px;border:1px solid rgba(138,90,20,.45);border-radius:var(--radius);background:rgba(138,90,20,.08);font-size:var(--size-body);color:var(--ink)}
+.result{margin-top:24px;padding:20px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff;box-shadow:0 10px 24px -20px rgba(27,46,36,.45)}
 .result h3{margin-bottom:8px}
 .result p{margin-bottom:12px}
 .result pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 var(--size-body)/1.6 var(--body);background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius);padding:14px;margin:16px 0 8px}
@@ -121,10 +125,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* Visit: address, live status and a street-plate directions block */
 .visit{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:start}
-.live-visit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:20px 0 24px;padding:14px 18px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff}
+.live-visit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:20px 0 24px;padding:14px 18px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff;box-shadow:0 10px 24px -20px rgba(27,46,36,.45)}
 .live-visit strong{font-weight:600}
 .live-visit small{font-size:var(--size-small);color:var(--ink)}
 .live-visit a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.hours{display:grid;gap:8px;margin:20px 0 18px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.hours-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.hours-days{font:500 var(--size-small)/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--brass)}
+.hours-time{font:500 clamp(30px,4vw,40px)/1 var(--display);letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
 .address{font-style:normal;font-weight:500;margin-bottom:12px}
 .visit p{margin-bottom:12px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:24px}
@@ -173,6 +181,45 @@ footer a:hover{color:var(--paper)}
 body{padding-bottom:84px}
 .mobile{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule)}
 .mobile .button{flex:1;min-height:48px;padding-inline:12px}
+}
+
+/* Dark scheme: tinted green-black, cards a step lighter, softened gold, ~90% warm text, thinner display weights, thin light top edge on raised surfaces. */
+@media(prefers-color-scheme:dark){
+body.studio{background:#101813;color:#e6e1d4}
+.top{border-bottom-color:#283a30}
+.nav-toggle{border-color:#283a30;color:#e6e1d4}
+.brand,nav a{color:#e6e1d4}
+.nav-call,nav a:hover{color:#d7b46a}
+a{color:#d7b46a}
+a:hover{color:#e6e1d4}
+.direction-copy .intro{color:#e6e1d4}
+.btn-primary,.button{background:#d7b46a;border-color:#d7b46a;color:#101813}
+.btn-primary:hover,.button:hover{background:#e6e1d4;border-color:#e6e1d4;color:#101813}
+.btn-ghost,.button.secondary{background:transparent;border-color:#e6e1d4;color:#e6e1d4}
+.btn-ghost:hover,.button.secondary:hover{background:#e6e1d4;color:#101813}
+.ribbon{border-color:#283a30;color:#e6e1d4}
+.ribbon a{color:#d7b46a}
+.section-head p,.hint,.live-visit small{color:#cfcabb}
+.service-plate{background:linear-gradient(180deg,#1b2822,#16211b);border-color:#283a30;color:#e6e1d4;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 28px -24px rgba(0,0,0,.7)}
+.service-plate:hover{border-color:#d7b46a}
+.service-num,.service-go,.hours-days{color:#d7b46a}
+.service-selected .service-plate{border-color:#d7b46a;background:linear-gradient(180deg,#1f2e26,#19251e)}
+.planning h2,.planning-copy p,.planning-copy .call-num{color:#f1ece0}
+.planning-copy .call-num:hover{color:#d7b46a}
+.planning form{background:#16211b;border-color:#3d5c46}
+.planning form,.form-intro,.field label,.hint{color:#e6e1d4}
+input,select,textarea{background:#0d1511;color:#e6e1d4;border-color:#3c5045}
+input::placeholder,textarea::placeholder{color:#9aa79d}
+.inline-error{background:rgba(215,180,106,.12);border-color:rgba(215,180,106,.45);color:#e6e1d4}
+.live-visit,.result{background:#18241d;border-color:#283a30}
+.hours{border-color:#283a30}
+.hours-time,.address{color:#e6e1d4}
+.result pre{background:#0d1511;border-color:#283a30}
+details{border-color:#283a30}
+summary::after{color:#d7b46a}
+.mobile{background:#101813;border-top-color:#283a30}
+:focus-visible{outline-color:#e8c877}
+.fascia :focus-visible,.planning-copy :focus-visible,.map-art :focus-visible,footer :focus-visible{outline-color:#e8c877}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{.mobile,.nav-toggle{display:none}body{padding:0}}
