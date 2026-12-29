@@ -144,15 +144,19 @@ test("copy confirmation is written to a polite live region", async () => {
 });
 
 test("a preferred time that has already passed today is rejected", () => {
-  const now = londonNow();
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  if (minutes < 541) return; // before 09:01 London, no in-hours time has passed yet
-  const past = minutes >= 540 && minutes < 1080 ? minutes - 1 : 600;
-  const time = String(Math.floor(past / 60)).padStart(2, "0") + ":" + String(past % 60).padStart(2, "0");
-  const app = fill(loadApp(), { date: iso(now), time });
+  const now = new Date("2026-12-29T10:30:00Z");
+  const app = fill(loadApp({ now }), { date: "2026-12-29", time: "10:00" });
   submit(app);
   assert.match(app.el("#visit-error").textContent, /That time has passed/);
   assert.equal(app.el("#result").hidden, true);
+});
+
+test("a later time today still produces a note", () => {
+  const now = new Date("2026-12-29T10:30:00Z");
+  const app = fill(loadApp({ now }), { date: "2026-12-29", time: "11:00" });
+  submit(app);
+  assert.equal(app.el("#visit-error").hidden, true);
+  assert.equal(app.el("#result").hidden, false);
 });
 
 test("Sunday uses the listed 10:00 to 16:00 window", () => {

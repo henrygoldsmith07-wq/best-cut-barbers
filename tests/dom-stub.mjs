@@ -70,7 +70,15 @@ export function allText(el) {
   return el.textContent + el.children.map(allText).join("");
 }
 
-export function loadApp({ reportValidity = () => true, copy = async () => true } = {}) {
+function frozenDate(at) {
+  const Real = Date;
+  const fixed = new Real(at).getTime();
+  return class FrozenDate extends Real {
+    constructor(...args) { if (args.length === 0) super(fixed); else super(...args); }
+  };
+}
+
+export function loadApp({ reportValidity = () => true, copy = async () => true, now = null } = {}) {
   const registry = new Map();
   const body = new StubElement("body");
   body.classes = ["studio"];
@@ -92,7 +100,7 @@ export function loadApp({ reportValidity = () => true, copy = async () => true }
 
   const context = {
     document,
-    Date, Math, Number, String, Set, console,
+    Date: now ? frozenDate(now) : Date, Math, Number, String, Set, console,
     navigator: {},
     SiteUX: { copy },
     Event: class Event { constructor(type, opts = {}) { this.type = type; Object.assign(this, opts); } },
