@@ -153,6 +153,13 @@ const themeColor = html.match(/name="theme-color" content="#([0-9a-f]{6})"/i)?.[
 // Later stylesheets win, so the last --base is the colour the browser computes for the page.
 const computedBase = [...loadedCss.matchAll(/--base:\s*#([0-9a-f]{6})/gi)].at(-1)?.[1]?.toLowerCase();
 check("theme colour matches the computed page base", !!themeColor && themeColor.toLowerCase() === computedBase, `${themeColor || "missing"} vs ${computedBase || "missing"}`);
+// Native widgets (date picker, select, scrollbars) and the browser chrome take their colours from these.
+const darkMeta = /<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#([0-9a-f]{6})">/i;
+const darkChrome = (darkMeta.exec(html) || [])[1]?.toLowerCase();
+const darkChrome404 = (darkMeta.exec(notFound) || [])[1]?.toLowerCase();
+const darkGround = ((loadedCss.slice(loadedCss.search(/@media\s*\(prefers-color-scheme:\s*dark\)/)).match(/body\.studio\{[^}]*background:(#[0-9a-f]{6})/i)) || [])[1]?.toLowerCase();
+check("pages declare a dark-scheme theme colour", !!darkChrome && darkChrome === darkChrome404 && !!darkGround && "#" + darkChrome === darkGround, `${darkChrome} / ${darkChrome404} vs ${darkGround}`);
+check("stylesheet declares colour-scheme for native widgets", /:root\{[^}]*color-scheme:light dark/.test(loadedCss), "color-scheme missing");
 const errorFields = ["name", "date", "preferred-time"];
 const undescribed = errorFields.filter((id) => !new RegExp(`id="${id}"[^>]*aria-describedby="visit-error"`).test(html));
 check("validated fields describe the error region", undescribed.length === 0, undescribed.join(", "));
