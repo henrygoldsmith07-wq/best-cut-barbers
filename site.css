@@ -13,6 +13,7 @@
 --brass:#8a5a14;
 --gold:#e3c06a;
 --rule:#d8d0bc;
+--line-field:#6f7c72;
 --radius:4px;
 --display:Fraunces,Georgia,serif;
 --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -110,7 +111,7 @@ nav a:hover{color:var(--brass);text-decoration:underline}
 .form-intro{color:var(--ink);margin-bottom:24px;max-width:56ch}
 .field{margin-bottom:20px}
 .field label{display:block;font:500 var(--size-small)/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
-input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid rgba(27,46,36,.5);border-radius:var(--radius);background:#fff;color:var(--ink);font:400 var(--size-body)/1.4 var(--body)}
+input,select,textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line-field);border-radius:var(--radius);background:#fff;color:var(--ink);font:400 var(--size-body)/1.4 var(--body)}
 textarea{resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -208,7 +209,7 @@ a:hover{color:#e6e1d4}
 .planning-copy .call-num:hover{color:#d7b46a}
 .planning form{background:#16211b;border-color:#3d5c46}
 .planning form,.form-intro,.field label,.hint{color:#e6e1d4}
-input,select,textarea{background:#0d1511;color:#e6e1d4;border-color:#3c5045}
+input,select,textarea{background:#0d1511;color:#e6e1d4;border-color:#63796b}
 input::placeholder,textarea::placeholder{color:#9aa79d}
 .inline-error{background:rgba(215,180,106,.12);border-color:rgba(215,180,106,.45);color:#e6e1d4}
 .live-visit,.result{background:#18241d;border-color:#283a30}

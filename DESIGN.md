@@ -141,3 +141,13 @@ Text contrast measured: light text 12.51:1, brass link on paper 5.15:1, brass on
 **Checks actually done.** `node verify.mjs` — 65 static checks pass (adds "dark scheme paints a contrasting focus ring"); `node --test tests/*.test.mjs` — 35 pass; Chrome CDP probe: clicking a service plate sets the select and marks plate 01 selected, the hero Beard button sets the select and plate 02 and flips aria-pressed, no sideways scroll; screenshots at 390×844 (first and full), 1440×900 and the dark scheme looked at.
 
 **Unchecked / not done.** Safari and Firefox; a real screen-reader pass; the `docs/ui-references.md` pack and the unslop parts 2–5 document were not on the device, so the pass used unslop part 1, the taste rules and the dark-mode rules only.
+
+## Field boundary contrast — 29 December 2026
+
+The form fields used `border:1px solid rgba(27,46,36,.5)`. Composited on the paper (#f4efe3) that is #888f84, a 2.90:1 boundary — just under the 3:1 that WCAG 2.2 SC 1.4.11 asks of the visual information needed to identify a UI component. In the dark scheme the boundary (#3c5045) sat at 2.09:1 on the form card (#16211b) and 2.14:1 on the field fill.
+
+- Light: a new `--line-field:#6f7c72` token replaces the half-transparent ink — 3.81:1 on paper, 4.37:1 on the white field fill.
+- Dark: the field border becomes #63796b — 3.53:1 on the dark form card, 3.95:1 on the field fill.
+- `verify.mjs` gains two checks that resolve the field rule in each scheme, composite any alpha over the surface, and require 3:1 ("form-field boundaries contrast their light surface" / "…their dark surface"). 65 → 67 checks. Planting the old value back fails the light check at 2.90:1.
+
+Chrome probe at 390×844 confirmed the computed border is rgb(111,124,114) on rgb(244,239,227) = 3.81:1. No layout, copy or business fact changed.
