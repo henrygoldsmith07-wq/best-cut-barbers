@@ -562,6 +562,17 @@ if (behaviourTests.length) {
   check("behaviour tests pass", r.status === 0, detail);
 }
 
+// The dark scheme turns paper into near-black: every selector painted with the brass
+// accent in the light sheet needs a dark-scheme declaration or it keeps brass on black.
+const nightAt = loadedCss.search(/@media\s*\(prefers-color-scheme:\s*dark\)/);
+const nightCss = nightAt >= 0 ? loadedCss.slice(nightAt) : "";
+const brassSelectors = new Set();
+for (const m of cssCode.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  if (!/color:\s*var\(--brass\)/.test(m[2])) continue;
+  for (const s of m[1].split(",").map((x) => x.trim())) if (s) brassSelectors.add(s);
+}
+const unstatedInDark = [...brassSelectors].filter((s) => !nightCss.includes(s));
+check("dark scheme restates every brass-on-paper text colour", unstatedInDark.length === 0, unstatedInDark.join(", "));
 if (failures.length) {
   console.error(`FAILED ${failures.length} of ${checks} checks:`);
   for (const f of failures) console.error(`  - ${f}`);
