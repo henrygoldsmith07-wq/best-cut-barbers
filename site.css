@@ -217,6 +217,7 @@ input::placeholder,textarea::placeholder{color:#9aa79d}
 .result pre{background:#0d1511;border-color:#283a30}
 details{border-color:#283a30}
 summary::after{color:#d7b46a}
+.label,.brand:hover{color:#d7b46a}
 .mobile{background:#101813;border-top-color:#283a30}
 :focus-visible{outline-color:#e8c877}
 .fascia :focus-visible,.planning-copy :focus-visible,.map-art :focus-visible,footer :focus-visible{outline-color:#e8c877}
